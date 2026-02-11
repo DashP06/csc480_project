@@ -1,56 +1,105 @@
 # csc480_project
-Project Dashboard
-https://github.com/users/DashP06/projects/2
-Hugging face
-https://huggingface.co/csc480
 
-## ASL letter dataset instructions
+**Project Dashboard:**  
+[https://github.com/users/DashP06/projects/2](https://github.com/users/DashP06/projects/2)
 
-Since we are unable to find an asl letter dataset online that meets our criteria
-we will capture our own images. This is seperate from the rest of the project,
-once we have enough data we can download it from the online hub and don't need to
-do this again.
+**Hugging Face:**  
+[https://huggingface.co/csc480](https://huggingface.co/csc480)
 
-Join the hugging face organization
-https://huggingface.co/organizations/csc480/share/xfyFJVXEStvkuwspMWyqKsWJhuJrinWHEM
+## ASL Letter Dataset Instructions
 
-Create account
-Click on your profile icon in top right
-Click "access tokens"
-Click "+ Create new token"
-Create token type "write"
-Copy token value
+Since we could not find an ASL letter dataset online that meets our criteria,  
+we will capture our own images locally. This is **separate from the rest of the project**.  
+Once we have enough data, it can be downloaded from the online hub, so this process does not need to be repeated.
 
-Create .env file (if it doesn't already exist):
-    cp .env.example .env
+---
 
-paste token after the equals sign in HF_TOKEN=
+### Join the Hugging Face Organization
 
-Packages (may differ if not on mac):
-    python3 -m venv .venv
-    source .venv/bin/activate
-    pip install opencv-python
-    pip install huggingface_hub
-    pip install python-dotenv
+[https://huggingface.co/organizations/csc480/share/xfyFJVXEStvkuwspMWyqKsWJhuJrinWHEM](https://huggingface.co/organizations/csc480/share/xfyFJVXEStvkuwspMWyqKsWJhuJrinWHEM)
 
-Run auto_asl_dataset.py. It may take a few seconds to start. 
-On the first try you may need to grant camera permissions and then run it again.
+---
 
-Follow the prompts in the terminal and the new window that pops up
+### Create Account and Access Token
 
-Instructions:
-  1. Position yourself so your head, shoulders, and hands are visible
-  2. When a letter appears, make that sign
-  3. Hold the sign and vary position slightly (tilt, rotate, move)
-  4. The script will auto-capture images
-  5. Press 'q' at any time to quit
-  6. Try to keep lighting and background consistent within one instance of the program across the different letters.
-  7. If you would like, you can run this program several times with different background and lighting.
+1. Sign up or log in to Hugging Face.  
+2. Click your profile icon → Access Tokens → + Create new token 
+3. Select Write as the token type  
+4. Copy the token value  
 
-The terminal will confirm that you want to upload the files to the online dataset. 
-Enter y if you are happy with the images.
+---
 
-The window won't close automatically after the last letter. Go to the terminal without closing the window to upload the files. Pressing q early may not upload the files properly.
+### Create Your Local `.env` File
 
-Once you are sure the dataset has been uploaded (check the organization if unsure)
-it is ok to delete the local copy.
+If it doesn’t exist yet:
+
+```
+cp .env.example .env
+```
+
+Paste your token after the equals sign in `.env`:
+
+```
+HF_TOKEN=<paste-your-token-here>
+```
+
+---
+
+### Install Packages (Mac Example)
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install opencv-python
+pip install huggingface_hub
+pip install python-dotenv
+```
+
+> Packages may differ if you are not using macOS.
+
+---
+
+### Run the Dataset Capture Script
+
+```
+python auto_asl_dataset.py
+```
+
+* The script may take a few seconds to start.
+* On the first run, you may need to grant camera permissions and then run it again.
+* Follow the prompts in the terminal and the video window that appears.
+
+---
+
+### Instructions for Capturing Letters
+
+1. Position yourself so your head, shoulders, and hands are visible.
+2. When a letter appears, make the corresponding sign.
+3. Hold the sign and vary your position slightly (tilt, rotate, move).
+4. The script will automatically capture images.
+5. Press `q` at any time to quit.
+6. Try to keep lighting and background consistent during a single session.
+7. You can run this program multiple times with different backgrounds and lighting to expand the dataset.
+
+---
+
+### Terminal Confirmation Before Upload
+
+After the last letter, the terminal will ask:
+
+```
+Dataset captured in '<local-folder>'. Do you want to upload it? (y/n):
+```
+
+* Enter `y` if you are happy with the images.
+* Enter `n` to skip uploading — the dataset will remain stored locally.
+
+> The video window **won’t close automatically** after the last letter.
+> Do not close it; go to the terminal to confirm the upload. Pressing `q` early may prevent the upload.
+
+---
+
+### Notes
+
+* Once the dataset has been successfully uploaded (verify in the organization), it is safe to delete the local copy.
+* Local datasets are stored in timestamped folders (e.g., `dash_20260211_153000`) to avoid overwriting previous runs.
