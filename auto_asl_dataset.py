@@ -19,8 +19,8 @@ load_dotenv()
 hf_token = os.getenv("HF_TOKEN")
 
 # Setup
-# letters = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-letters = list("A")
+letters = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+# letters = list("A")
 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 base_dir = f"{DATASET_NAME}_{timestamp}"
 os.makedirs(base_dir, exist_ok=True)
