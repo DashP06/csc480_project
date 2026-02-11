@@ -50,7 +50,7 @@ Instructions:
 The terminal will confirm that you want to upload the files to the online dataset. 
 Enter y if you are happy with the images.
 
-The window will close automatically after a while after the last letter. If you press q early it may not upload the files properly.
+The window won't close automatically after the last letter. Go to the terminal without closing the window to upload the files. Pressing q early may not upload the files properly.
 
 Once you are sure the dataset has been uploaded (check the organization if unsure)
 it is ok to delete the local copy.
