@@ -3,7 +3,7 @@ import os
 import time
 from datetime import datetime
 from dotenv import load_dotenv
-from huggingface_hub import login, upload_folder
+from huggingface_hub import upload_folder
 
 # Configuration
 DATASET_NAME = "asl_dataset"
