@@ -6,8 +6,8 @@
 **Hugging Face:**  
 [https://huggingface.co/csc480](https://huggingface.co/csc480)
 
-## Downloading datasets
-The datasets for training are hosted on kaggle and hugging face. You will need your own personal keys to download them
+## Downloading raw datasets
+The datasets for training are hosted on kaggle and hugging face. You will need your own personal keys to download them.
 
 If you have not already yet made a virtual environment:
 
@@ -38,14 +38,14 @@ cp .env.example .env
 4. Scroll down to "API tokens (recommended)"
 5. Click generate new token and give it a name
 6. Copy from the top box "API TOKEN"
-7. Paste in .env after KAGGLE_API_TOKEN=
+7. Paste in .env after `KAGGLE_API_TOKEN=`
 ---
 **Hugging Face**
 1. Sign up or log in to Hugging Face.  
-2. Click your profile icon → Access Tokens → + Create new token 
+2. Click your profile icon -> Access Tokens -> + Create new token 
 3. Select Write as the token type  
 4. Copy the token value  
-5. Paste in .env after HF_TOKEN=
+5. Paste in .env after `HF_TOKEN=`
 
 ## ASL Letter Dataset Instructions
 
@@ -64,7 +64,7 @@ Once we have enough data, it can be downloaded from the online hub, so this proc
 ### Create Account and Access Token
 
 1. Sign up or log in to Hugging Face.  
-2. Click your profile icon → Access Tokens → + Create new token 
+2. Click your profile icon -> Access Tokens -> + Create new token 
 3. Select Write as the token type  
 4. Copy the token value  
 
@@ -133,7 +133,7 @@ Dataset captured in '<local-folder>'. Do you want to upload it? (y/n):
 ```
 
 * Enter `y` if you are happy with the images.
-* Enter `n` to skip uploading — the dataset will remain stored locally.
+* Enter `n` to skip uploading, the dataset will remain stored locally.
 
 > The video window **won’t close automatically** after the last letter.
 > Do not close it; go to the terminal to confirm the upload. Pressing `q` early may prevent the upload.
