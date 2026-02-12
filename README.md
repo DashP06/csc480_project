@@ -6,6 +6,47 @@
 **Hugging Face:**  
 [https://huggingface.co/csc480](https://huggingface.co/csc480)
 
+## Downloading datasets
+The datasets for training are hosted on kaggle and hugging face. You will need your own personal keys to download them
+
+If you have not already yet made a virtual environment:
+
+```
+python3 -m venv .venv 
+source .venv/bin/activate
+```
+
+Get packages
+
+```
+pip install kaggle
+pip install huggingface_hub
+pip install python-dotenv
+```
+
+### Get your keys (if you have not yet already done so)
+
+If you have not already made a .env file create one:
+```
+cp .env.example .env
+```
+---
+**Kaggle**
+1. Go to kaggle.com
+2. Click profile icon in top right
+3. Click settings
+4. Scroll down to "API tokens (recommended)"
+5. Click generate new token and give it a name
+6. Copy from the top box "API TOKEN"
+7. Paste in .env after KAGGLE_API_TOKEN=
+---
+**Hugging Face**
+1. Sign up or log in to Hugging Face.  
+2. Click your profile icon → Access Tokens → + Create new token 
+3. Select Write as the token type  
+4. Copy the token value  
+5. Paste in .env after HF_TOKEN=
+
 ## ASL Letter Dataset Instructions
 
 Since we could not find an ASL letter dataset online that meets our criteria,  
