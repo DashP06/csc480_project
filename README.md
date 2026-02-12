@@ -46,6 +46,12 @@ cp .env.example .env
 3. Select Write as the token type  
 4. Copy the token value  
 5. Paste in .env after `HF_TOKEN=`
+---
+**Now you can download**
+run `fetch_data.py`
+It will take a while. 
+If new data is added you will need to run again with `force_redownload` set to `True`.
+The kaggle dataset is kept but the hf dataset will be redownloaded.
 
 ## ASL Letter Dataset Instructions
 
