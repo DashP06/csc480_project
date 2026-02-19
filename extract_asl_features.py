@@ -68,6 +68,8 @@ import os
 import numpy as np
 import cv2
 import mediapipe as mp
+from multiprocessing import Pool
+from functools import partial
 
 # MediaPipe landmark indices
 LEFT_SHOULDER = 11
@@ -250,11 +252,17 @@ def extract_features(image, image_size=None, pose_subset='LEFT_SHOULDER,RIGHT_SH
 IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.bmp'}
 
 
+def _process_one(img_path, input_dir, output_dir, image_size, pose_subset):
+    rel = os.path.relpath(img_path, input_dir)
+    base, _ = os.path.splitext(rel)
+    out_path = os.path.join(output_dir, base + '.npy')
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    feature_vector = extract_features(img_path, image_size=image_size, pose_subset=pose_subset)
+    np.save(out_path, feature_vector)
+    return rel
+
+
 def extract_features_from_directory(input_dir, output_dir, image_size=None, pose_subset=None):
-    """
-    Extract features from all images under input_dir and save .npy files under output_dir
-    preserving the same relative path structure (e.g. A/leon_A_0000.jpg → A/leon_A_0000.npy).
-    """
     input_dir = os.path.abspath(input_dir)
     output_dir = os.path.abspath(output_dir)
     if pose_subset is None:
@@ -271,16 +279,17 @@ def extract_features_from_directory(input_dir, output_dir, image_size=None, pose
         raise ValueError(f"No images found under {input_dir}")
 
     os.makedirs(output_dir, exist_ok=True)
-    for i, img_path in enumerate(sorted(image_paths)):
-        rel = os.path.relpath(img_path, input_dir)
-        base, _ = os.path.splitext(rel)
-        out_path = os.path.join(output_dir, base + '.npy')
-        os.makedirs(os.path.dirname(out_path), exist_ok=True)
-        feature_vector = extract_features(img_path, image_size=image_size, pose_subset=pose_subset)
-        np.save(out_path, feature_vector)
-        if (i + 1) % 100 == 0 or i == 0 or i == len(image_paths) - 1:
-            print(f"  [{i + 1}/{len(image_paths)}] {rel} → {base}.npy")
-    print(f"Extracted features for {len(image_paths)} images → {output_dir}")
+
+    worker = partial(_process_one, input_dir=input_dir, output_dir=output_dir,
+                     image_size=image_size, pose_subset=pose_subset)
+
+    total = len(image_paths)
+    with Pool() as pool:  # Pool() with no args uses all CPU cores
+        for i, rel in enumerate(pool.imap(worker, sorted(image_paths))):
+            if (i + 1) % 100 == 0 or i == 0 or i == total - 1:
+                print(f"  [{i + 1}/{total}] {rel}")
+
+    print(f"Extracted features for {total} images → {output_dir}")
 
 
 def main():
