@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import os
 import numpy as np
 import cv2
 import mediapipe as mp
@@ -181,10 +182,52 @@ def extract_features(image, image_size=None, pose_subset='LEFT_SHOULDER,RIGHT_SH
         return feature_vector
 
 
+# Image extensions to discover when using --input_dir
+IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.bmp'}
+
+
+def extract_features_from_directory(input_dir, output_dir, image_size=None, pose_subset=None):
+    """
+    Extract features from all images under input_dir and save .npy files under output_dir
+    preserving the same relative path structure (e.g. A/leon_A_0000.jpg → A/leon_A_0000.npy).
+    """
+    input_dir = os.path.abspath(input_dir)
+    output_dir = os.path.abspath(output_dir)
+    if pose_subset is None:
+        pose_subset = 'LEFT_SHOULDER,RIGHT_SHOULDER,LEFT_ELBOW,RIGHT_ELBOW,LEFT_WRIST,RIGHT_WRIST'
+
+    image_paths = []
+    for root, _dirs, files in os.walk(input_dir):
+        for f in files:
+            ext = os.path.splitext(f)[1].lower()
+            if ext in IMAGE_EXTENSIONS:
+                image_paths.append(os.path.join(root, f))
+
+    if not image_paths:
+        raise ValueError(f"No images found under {input_dir}")
+
+    os.makedirs(output_dir, exist_ok=True)
+    for i, img_path in enumerate(sorted(image_paths)):
+        rel = os.path.relpath(img_path, input_dir)
+        base, _ = os.path.splitext(rel)
+        out_path = os.path.join(output_dir, base + '.npy')
+        os.makedirs(os.path.dirname(out_path), exist_ok=True)
+        feature_vector = extract_features(img_path, image_size=image_size, pose_subset=pose_subset)
+        np.save(out_path, feature_vector)
+        if (i + 1) % 100 == 0 or i == 0 or i == len(image_paths) - 1:
+            print(f"  [{i + 1}/{len(image_paths)}] {rel} → {base}.npy")
+    print(f"Extracted features for {len(image_paths)} images → {output_dir}")
+
+
 def main():
-    parser = argparse.ArgumentParser(description='Extract ASL positional features from a single image')
-    parser.add_argument('--input', required=True, help='Path to input RGB image')
-    parser.add_argument('--output', required=True, help='Path to output .npy file')
+    parser = argparse.ArgumentParser(
+        description='Extract ASL positional features from image(s). '
+        'Use either a single image (--input/--output) or a directory (--input_dir/--output_dir).'
+    )
+    parser.add_argument('--input', help='Path to a single input image')
+    parser.add_argument('--output', help='Path to output .npy file (single image mode)')
+    parser.add_argument('--input_dir', help='Path to dataset root (e.g. asl_dataset_TIMESTAMP); processes all images')
+    parser.add_argument('--output_dir', help='Path to output directory for .npy files (mirrors input_dir structure)')
     parser.add_argument('--image_size', type=int, default=None,
                         help='Resize image so shortest side equals this value (preserves aspect ratio)')
     parser.add_argument('--pose_subset', type=str,
@@ -193,13 +236,24 @@ def main():
     
     args = parser.parse_args()
     
-    # Extract features
+    single = args.input is not None and args.output is not None
+    batch = args.input_dir is not None and args.output_dir is not None
+    if single and batch:
+        parser.error("Use either (--input and --output) or (--input_dir and --output_dir), not both.")
+    if not single and not batch:
+        parser.error("Provide either --input and --output, or --input_dir and --output_dir.")
+    
+    if batch:
+        print(f"Processing directory: {args.input_dir} → {args.output_dir}")
+        extract_features_from_directory(
+            args.input_dir, args.output_dir,
+            image_size=args.image_size, pose_subset=args.pose_subset
+        )
+        return
+
+    # Single image mode
     feature_vector = extract_features(args.input, image_size=args.image_size, pose_subset=args.pose_subset)
-    
-    # Save to .npy file
     np.save(args.output, feature_vector)
-    
-    # Print success message
     print(f"Extracted D={len(feature_vector)} features from {args.input} → {args.output}")
 
 
