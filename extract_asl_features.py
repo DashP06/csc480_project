@@ -1,4 +1,68 @@
 #!/usr/bin/env python3
+"""
+ASL Feature Extractor — Extract positional features from images for sign-language recognition.
+
+WHAT IT DOES
+------------
+This script uses MediaPipe Holistic to detect pose and hand landmarks in images (e.g. ASL
+signs) and outputs a fixed-size numerical feature vector per image. The features are:
+
+  • Left hand: 21 landmarks × 3 (x, y, z) = 63 values, normalized relative to the body.
+  • Right hand: 21 landmarks × 3 = 63 values, same normalization.
+  • Pose subset: by default 6 landmarks (left/right shoulder, elbow, wrist) × 3 = 18 values.
+  • Presence flags: 3 values (left hand present, right hand present, pose present) as 0 or 1.
+
+Normalization uses the midpoint of the two shoulders as anchor and shoulder-to-shoulder
+distance as scale, so the same sign at different distances or positions yields comparable
+vectors. If a hand or pose is not detected, that part is filled with zeros and the
+corresponding presence flag is 0. Total feature dimension D is fixed (e.g. 63+63+18+3=147
+with the default pose subset).
+
+INPUT
+-----
+  • Single image: A file path (string) to an image (e.g. .jpg, .png), or a numpy array in
+    RGB shape (H, W, 3). For arrays, the image must be RGB; BGR (e.g. raw cv2.imread
+    output) will give wrong colors and worse detection.
+  • Directory: A folder path containing images in any structure (e.g. asl_dataset_TIMESTAMP/
+    with subfolders A/, B/, ...). All files with extensions .jpg, .jpeg, .png, .bmp are
+    processed. This matches the layout produced by auto_asl_dataset.py.
+
+OUTPUT
+------
+  • Single image: One .npy file containing a 1D numpy array of shape (D,) and dtype
+    float (float32 for zeros/presence, float64 for coordinates unless you cast).
+  • Directory: One .npy file per image, written under the given output directory with the
+    same relative path as the input but with .npy extension (e.g. A/leon_A_0000.jpg →
+    A/leon_A_0000.npy). You can load with np.load("path/to/file.npy").
+
+HOW TO USE
+----------
+  Command line — single image:
+
+    python extract_asl_features.py --input path/to/image.jpg --output path/to/features.npy
+
+  Command line — entire dataset (e.g. after collecting with auto_asl_dataset.py):
+
+    python extract_asl_features.py --input_dir asl_dataset_20250218_123456 --output_dir asl_dataset_20250218_123456_features
+
+  Optional flags:
+
+    --image_size N     Resize so the shortest side is N pixels (keeps aspect ratio).
+    --pose_subset S    Comma-separated pose landmark names, e.g.
+                       LEFT_SHOULDER,RIGHT_SHOULDER,LEFT_ELBOW,RIGHT_ELBOW,LEFT_WRIST,RIGHT_WRIST
+
+  Python API:
+
+    from extract_asl_features import extract_features, extract_features_from_directory
+
+    # One image (path or RGB array)
+    vec = extract_features("photo.jpg")
+    vec = extract_features(rgb_array, image_size=256)
+    np.save("out.npy", vec)
+
+    # Whole directory
+    extract_features_from_directory("asl_dataset_20250218_123456", "features_output")
+"""
 import argparse
 import os
 import numpy as np
