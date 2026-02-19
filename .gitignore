@@ -1,0 +1,5 @@
+.env
+asl_dataset*
+
+data/raw/*
+!data/raw/.gitkeep
