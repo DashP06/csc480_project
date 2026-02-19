@@ -1,5 +1,7 @@
 import cv2
 import os
+import subprocess
+import sys
 import time
 from datetime import datetime
 from dotenv import load_dotenv
@@ -283,6 +285,33 @@ for dirpath, dirnames, filenames in os.walk(base_dir):
         total_size += os.path.getsize(filepath)
 
 print(f"\nTotal dataset size: {total_size / (1024*1024):.1f} MB")
+
+# Optionally run feature extraction on the generated images (input for extract_asl_features)
+script_dir = os.path.dirname(os.path.abspath(__file__))
+extractor_script = os.path.join(script_dir, "extract_asl_features.py")
+features_dir = os.path.join(base_dir, "features")
+while True:
+    run_extract = input("\nRun feature extraction on this dataset? (y/n): ").strip().lower()
+    if run_extract in ("y", "yes"):
+        if not os.path.isfile(extractor_script):
+            print(f"Feature extractor not found: {extractor_script}")
+            break
+        print(f"Running feature extractor: {base_dir} → {features_dir}")
+        result = subprocess.run(
+            [sys.executable, extractor_script, "--input_dir", base_dir, "--output_dir", features_dir],
+            cwd=script_dir,
+        )
+        if result.returncode == 0:
+            print("Feature extraction complete.")
+        else:
+            print("Feature extraction failed (see above).")
+        break
+    elif run_extract in ("n", "no"):
+        print("Skipping feature extraction. You can run it later with:")
+        print(f"  python extract_asl_features.py --input_dir {base_dir} --output_dir <output_path>")
+        break
+    else:
+        print("Please enter 'y' or 'n'.")
 
 repo_id = "csc480/asl_letters"
 
