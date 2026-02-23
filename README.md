@@ -6,7 +6,7 @@
 **Hugging Face:**  
 [https://huggingface.co/csc480](https://huggingface.co/csc480)
 
-**Kaggle Dataset**
+**Kaggle Dataset:**
 [https://www.kaggle.com/datasets/hossammbalaha/asl-20-words-dataset-v1/data](https://www.kaggle.com/datasets/hossammbalaha/asl-20-words-dataset-v1/data)
 
 ## Downloading raw datasets
