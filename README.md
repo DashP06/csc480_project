@@ -5,6 +5,7 @@
 
 **Hugging Face:**  
 [https://huggingface.co/csc480](https://huggingface.co/csc480)
+[Click this to accept invite](https://huggingface.co/organizations/csc480/share/xfyFJVXEStvkuwspMWyqKsWJhuJrinWHEM)
 
 **Kaggle Dataset:**
 [https://www.kaggle.com/datasets/hossammbalaha/asl-20-words-dataset-v1/data](https://www.kaggle.com/datasets/hossammbalaha/asl-20-words-dataset-v1/data)
