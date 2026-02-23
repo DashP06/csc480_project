@@ -4,10 +4,10 @@
 [https://github.com/users/DashP06/projects/2](https://github.com/users/DashP06/projects/2)
 
 **Hugging Face:**  
-[https://huggingface.co/csc480](https://huggingface.co/csc480)
-[Click this to accept invite](https://huggingface.co/organizations/csc480/share/xfyFJVXEStvkuwspMWyqKsWJhuJrinWHEM)
+[https://huggingface.co/csc480](https://huggingface.co/csc480)  
+[Click this to accept invite](https://huggingface.co/organizations/csc480/share/xfyFJVXEStvkuwspMWyqKsWJhuJrinWHEM)  
 
-**Kaggle Dataset:**
+**Kaggle Dataset:**  
 [https://www.kaggle.com/datasets/hossammbalaha/asl-20-words-dataset-v1/data](https://www.kaggle.com/datasets/hossammbalaha/asl-20-words-dataset-v1/data)
 
 ## Downloading raw datasets
