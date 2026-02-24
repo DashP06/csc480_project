@@ -10,22 +10,35 @@
 **Kaggle Dataset:**  
 [https://www.kaggle.com/datasets/hossammbalaha/asl-20-words-dataset-v1/data](https://www.kaggle.com/datasets/hossammbalaha/asl-20-words-dataset-v1/data)
 
+## Environment Setup
+
+Create and activate a virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install all requirements:
+
+```bash
+pip install -r requirements.txt
+```
+
 ## Downloading raw datasets
 The datasets for training are hosted on kaggle and hugging face. You will need your own personal keys to download them.
 
 If you have not already yet made a virtual environment:
 
-```
+```bash
 python3 -m venv .venv 
 source .venv/bin/activate
 ```
 
 Get packages
 
-```
-pip install kaggle
-pip install huggingface_hub
-pip install python-dotenv
+```bash
+pip install -r requirements.txt
 ```
 
 ### Get your keys (if you have not yet already done so)
@@ -98,12 +111,10 @@ HF_TOKEN=<paste-your-token-here>
 
 ### Install Packages (Mac Example)
 
-```
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install opencv-python
-pip install huggingface_hub
-pip install python-dotenv
+pip install -r requirements.txt
 ```
 
 > Packages may differ if you are not using macOS.

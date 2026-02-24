@@ -1,0 +1,6 @@
+numpy
+opencv-python
+mediapipe
+python-dotenv
+huggingface_hub
+kaggle
