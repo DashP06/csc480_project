@@ -1,6 +1,8 @@
 .env
 asl_dataset*
-
+__pycache__
 data/raw/*
+data/features
 !data/raw/.gitkeep
 tmp*
+.venv

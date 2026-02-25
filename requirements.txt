@@ -1,6 +1,7 @@
 numpy
 opencv-python
-mediapipe
 python-dotenv
-huggingface_hub
 kaggle
+huggingface_hub
+mediapipe==0.10.14
+protobuf==4.25.8
