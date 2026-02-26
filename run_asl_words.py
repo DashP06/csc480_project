@@ -17,12 +17,17 @@ from pathlib import Path
 from build_asl_features import build_features, IMAGE_EXTENSIONS
 
 def label_getter(session_name, subfolder):
-    """Get label from subfolder name (brother, call, drink, etc.)"""
-    return subfolder.name.lower()
+    """Get label from subfolder name (word_brother, word_call, etc.)"""
+    name = subfolder.name.lower()
+    # Remove 'word_' prefix if present
+    if name.startswith('word_'):
+        return name[5:]  # Remove 'word_' prefix
+    return name
 
 def image_getter(subfolder):
-    """Get all images from a word subfolder, sorted chronologically"""
-    return sorted(p for p in subfolder.iterdir() if p.suffix.lower() in IMAGE_EXTENSIONS)
+    """Get all images from all video subfolders, sorted chronologically"""
+    # Recursively find all jpg files in all video subfolders
+    return sorted(subfolder.rglob('*.jpg'))
 
 if __name__ == "__main__":
     build_features(

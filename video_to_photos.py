@@ -228,6 +228,7 @@ def extract_frames_from_video(video_path, output_dir, person_name, label,
                              frames_to_extract, width, height, quality, video_type="letter"):
     """
     Extract exactly N frames from a video, evenly spaced across the duration.
+    Each video's frames are saved in a separate subfolder: label/video_id/frames.jpg
     
     Args:
         label: Letter (A-Z) or word (brother, call, etc.)
@@ -252,17 +253,11 @@ def extract_frames_from_video(video_path, output_dir, person_name, label,
         print(f"      Warning: Video has only {total_frames} frames, requested {frames_to_extract}")
         frames_to_extract = total_frames
     
-    # Create output directory
+    # Create output directories: label/video_id/
     label_dir = Path(output_dir) / label
-    label_dir.mkdir(parents=True, exist_ok=True)
-    
-    # Find existing images to continue numbering
-    # For word datasets with duplicate person/label, use just the label once
-    if video_type == "word" and person_name == label:
-        existing = list(label_dir.glob(f"{label}_*.jpg"))
-    else:
-        existing = list(label_dir.glob(f"{person_name}_{label}_*.jpg"))
-    start_idx = len(existing)
+    video_id = video_path.stem  # e.g., "no_38524" from "no_38524.mp4"
+    video_dir = label_dir / video_id
+    video_dir.mkdir(parents=True, exist_ok=True)
     
     # Calculate which frame indices to extract (evenly spaced)
     frame_indices = set()
@@ -287,11 +282,13 @@ def extract_frames_from_video(video_path, output_dir, person_name, label,
             frame_resized = cv2.resize(frame, (width, height))
             
             # Save frame with appropriate naming
-            # For word datasets with duplicate person/label, use just the label once
-            if video_type == "word" and person_name == label:
-                output_filename = label_dir / f"{label}_{start_idx + extracted_count:04d}.jpg"
+            # For word datasets (label starts with "word_"), use just the label portion as filename
+            if label.startswith("word_"):
+                # Word video: save as word_brother_0000.jpg, word_call_0001.jpg, etc.
+                output_filename = video_dir / f"{label}_{extracted_count:04d}.jpg"
             else:
-                output_filename = label_dir / f"{person_name}_{label}_{start_idx + extracted_count:04d}.jpg"
+                # Letter video: save as person_letter_0000.jpg format
+                output_filename = video_dir / f"{person_name}_{label}_{extracted_count:04d}.jpg"
             
             cv2.imwrite(str(output_filename), frame_resized, 
                        [cv2.IMWRITE_JPEG_QUALITY, quality])
@@ -301,7 +298,7 @@ def extract_frames_from_video(video_path, output_dir, person_name, label,
         frame_count += 1
     
     cap.release()
-    print(f"      Extracted {extracted_count} frames → {label_dir}/")
+    print(f"      Extracted {extracted_count} frames → {label}/{video_id}/")
     
     return extracted_count
 
@@ -328,20 +325,30 @@ def process_videos(videos, output_base, frames_per_video, width, height, quality
     print(f"{'='*70}\n")
     
     for person_name, person_videos in sorted(videos.items()):
-        # Create session directory for this person
-        session_name = f"{person_name}_{timestamp}"
-        session_dir = Path(output_base) / session_name
-        session_dirs[person_name] = session_dir
+        # For word type, save directly to word_* folders (no timestamp session)
+        if video_type == "word":
+            session_dir = Path(output_base)
+            output_dir = session_dir
+            print(f"Word: {person_name}")
+        else:
+            # For letters, create timestamped session directories
+            session_name = f"{person_name}_{timestamp}"
+            session_dir = Path(output_base) / session_name
+            output_dir = session_dir
+            session_dirs[person_name] = session_dir
+            
+            if not dry_run:
+                session_dir.mkdir(parents=True, exist_ok=True)
+            
+            print(f"Person: {person_name}")
+            print(f"  Session directory: {session_dir}/")
         
-        if not dry_run:
-            session_dir.mkdir(parents=True, exist_ok=True)
-        
-        print(f"Person: {person_name}")
-        print(f"  Session directory: {session_dir}/")
         print(f"  Labels: {sorted(person_videos.keys())}")
         
         for label, video_list in sorted(person_videos.items()):
-            print(f"\n  Label {label}:")
+            # For word type, prefix label with "word_"
+            output_label = f"word_{label}" if video_type == "word" else label
+            print(f"\n  Label {output_label}:")
             
             for video_path in video_list:
                 processed_videos += 1
@@ -350,7 +357,7 @@ def process_videos(videos, output_base, frames_per_video, width, height, quality
                     print(f"    Would process: {video_path}")
                 else:
                     frames = extract_frames_from_video(
-                        video_path, session_dir, person_name, label,
+                        video_path, output_dir, person_name, output_label,
                         frames_per_video, width, height, quality, video_type
                     )
                     total_frames += frames
