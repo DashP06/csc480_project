@@ -150,6 +150,7 @@ def build_features(
     pose_subset:  str   = DEFAULT_POSE_SUBSET,
     workers:      int   = None,
     seed:         int   = 42,
+    naming_style: str   = "default",
 ):
     """
     Extract features from a dataset and write grouped .npy files.
@@ -177,6 +178,11 @@ def build_features(
         Worker processes. None = all CPU cores.
     seed : int
         Random seed for reproducible train/test split.
+    naming_style : str
+        Naming convention for output files. Options:
+        - "default": letter_A_1_train.npy (original format)
+        - "video": letter_a1_training.npy (video pipeline format)
+        - "word": word_brother1_training.npy (word-level signs)
     """
     raw_dir_p    = Path(raw_dir).resolve()
     output_dir_p = Path(output_dir).resolve()
@@ -242,7 +248,20 @@ def build_features(
         for label, _gi, paths in jobs:
             n = counter.get(label, 1)
             counter[label] = n + 1
-            fname    = f"letter_{label}_{n}_{split_tag}.npy"
+            
+            # Apply naming convention based on naming_style
+            if naming_style == "video":
+                # Video format: letter_a1_training.npy
+                split_word = "training" if split_tag == "train" else "testing"
+                fname = f"letter_{label.lower()}{n}_{split_word}.npy"
+            elif naming_style == "word":
+                # Word format: word_brother1_training.npy
+                split_word = "training" if split_tag == "train" else "testing"
+                fname = f"word_{label.lower()}{n}_{split_word}.npy"
+            else:
+                # Default format: letter_A_1_train.npy
+                fname = f"letter_{label}_{n}_{split_tag}.npy"
+            
             out_path = output_dir_p / split_tag / label / fname
             result.append((label, paths, out_path))
         return result

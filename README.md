@@ -5,7 +5,7 @@
 
 **Hugging Face:**  
 [https://huggingface.co/csc480](https://huggingface.co/csc480)  
-[Click this to accept invite](https://huggingface.co/organizations/csc480/share/xfyFJVXEStvkuwspMWyqKsWJhuJrinWHEM)  
+[Click this to accept invite](https://huggingface.co/organizations/csc480/share/xfyFJVXEStvkuwspMWyqKsWJhuJrinWHEM)
 
 **Kaggle Dataset:**  
 [https://www.kaggle.com/datasets/raiyanm/ml-project-wlasl15](https://www.kaggle.com/datasets/raiyanm/ml-project-wlasl15)
@@ -26,12 +26,13 @@ pip install -r requirements.txt
 ```
 
 ## Downloading raw datasets
+
 The datasets for training are hosted on kaggle and hugging face. You will need your own personal keys to download them.
 
 If you have not already yet made a virtual environment:
 
 ```bash
-python3 -m venv .venv 
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
@@ -44,11 +45,15 @@ pip install -r requirements.txt
 ### Get your keys (if you have not yet already done so)
 
 If you have not already made a .env file create one:
+
 ```
 cp .env.example .env
 ```
+
 ---
+
 **Kaggle**
+
 1. Go to kaggle.com
 2. Click profile icon in top right
 3. Click settings
@@ -56,17 +61,22 @@ cp .env.example .env
 5. Click generate new token and give it a name
 6. Copy from the top box "API TOKEN"
 7. Paste in .env after `KAGGLE_API_TOKEN=`
+
 ---
+
 **Hugging Face**
-1. Sign up or log in to Hugging Face.  
-2. Click your profile icon -> Access Tokens -> + Create new token 
-3. Select Write as the token type  
-4. Copy the token value  
+
+1. Sign up or log in to Hugging Face.
+2. Click your profile icon -> Access Tokens -> + Create new token
+3. Select Write as the token type
+4. Copy the token value
 5. Paste in .env after `HF_TOKEN=`
+
 ---
+
 **Now you can download**
 run `fetch_data.py`
-It will take a while. 
+It will take a while.
 If new data is added you will need to run again with `force_redownload` set to `True`.
 The kaggle dataset is kept but the hf dataset will be redownloaded.
 
@@ -86,10 +96,10 @@ Once we have enough data, it can be downloaded from the online hub, so this proc
 
 ### Create Account and Access Token
 
-1. Sign up or log in to Hugging Face.  
-2. Click your profile icon -> Access Tokens -> + Create new token 
-3. Select Write as the token type  
-4. Copy the token value  
+1. Sign up or log in to Hugging Face.
+2. Click your profile icon -> Access Tokens -> + Create new token
+3. Select Write as the token type
+4. Copy the token value
 
 ---
 
@@ -127,9 +137,9 @@ pip install -r requirements.txt
 python auto_asl_dataset.py
 ```
 
-* The script may take a few seconds to start.
-* On the first run, you may need to grant camera permissions and then run it again.
-* Follow the prompts in the terminal and the video window that appears.
+- The script may take a few seconds to start.
+- On the first run, you may need to grant camera permissions and then run it again.
+- Follow the prompts in the terminal and the video window that appears.
 
 ---
 
@@ -153,8 +163,8 @@ After the last letter, the terminal will ask:
 Dataset captured in '<local-folder>'. Do you want to upload it? (y/n):
 ```
 
-* Enter `y` if you are happy with the images.
-* Enter `n` to skip uploading, the dataset will remain stored locally.
+- Enter `y` if you are happy with the images.
+- Enter `n` to skip uploading, the dataset will remain stored locally.
 
 > The video window **won’t close automatically** after the last letter.
 > Do not close it; go to the terminal to confirm the upload. Pressing `q` early may prevent the upload.
@@ -163,5 +173,132 @@ Dataset captured in '<local-folder>'. Do you want to upload it? (y/n):
 
 ### Notes
 
-* Once the dataset has been successfully uploaded (verify in the organization), it is safe to delete the local copy.
-* Local datasets are stored in timestamped folders (e.g., `dash_20260211_153000`) to avoid overwriting previous runs.
+- Once the dataset has been successfully uploaded (verify in the organization), it is safe to delete the local copy.
+- Local datasets are stored in timestamped folders (e.g., `dash_20260211_153000`) to avoid overwriting previous runs.
+
+---
+
+## Video to Photos Pipeline
+
+If you already have video recordings of ASL signs, you can extract frames to build a trajectory-based training dataset. The video pipeline extracts exactly **20 frames per video** (evenly spaced) and converts them into the same format as photo-captured data.
+
+**2-Step Process:**
+
+1. `video_to_photos.py` - Extract 20 frames per video → `data/raw/asl_letters/`
+2. `run_asl_letters.py` or `run_asl_words.py` - Build trajectories with proper naming
+
+**Supports both letter and word datasets:**
+- Letters: Naming convention `letter_a1_training.npy`, `letter_b2_testing.npy`
+- Words: Naming convention `word_brother1_training.npy`, `word_call2_testing.npy`
+
+---
+
+### Organizing Your Input Videos
+
+You can organize your videos in two ways:
+
+**Option 1: Folder per person/session**
+
+```
+input_videos/
+  person1/
+    A.mp4
+    B.mp4
+    C.mp4
+    ...
+  person2/
+    A.mp4
+    B.mp4
+    ...
+```
+
+**Option 2: Flat structure with naming convention**
+
+```
+input_videos/
+  person1_A.mp4
+  person1_B.mp4
+  person2_A.mp4
+  person2_B.mp4
+  ...
+```
+
+---
+
+### Run the Video-to-Photos Pipeline
+
+**Step 1: Extract frames (20 frames per video)**
+
+```bash
+python video_to_photos.py --input input_videos --output data/raw/asl_letters
+```
+
+Optional parameters:
+
+```bash
+# Change number of frames per video
+python video_to_photos.py --input input_videos --output data/raw/asl_letters --frames 20
+
+# Customize image settings
+python video_to_photos.py --input input_videos --output data/raw/asl_letters \
+  --width 640 --height 480 --quality 85
+
+# Preview without extracting
+python video_to_photos.py --input input_videos --output data/raw/asl_letters --dry_run
+```
+
+**Step 2: Build trajectory dataset**
+
+For **letter-level signs:**
+```bash
+python run_asl_letters.py
+```
+
+For **word-level signs:**
+```bash
+python run_asl_words.py
+```
+
+This groups frames into 20-frame trajectories with automatic naming and 80-20 train/test split.
+
+---
+
+### Output Structure
+
+**After Step 1 (frame extraction):**
+
+```
+data/raw/asl_letters/
+  person1_20260225_143022/
+    A/
+      person1_A_0000.jpg  through  person1_A_0019.jpg  (20 frames)
+    B/
+      person1_B_0000.jpg  through  person1_B_0019.jpg  (20 frames)
+    ...
+```
+
+**After Step 2 (trajectory building):**
+
+```
+data/features/asl_videos/
+  train/
+    A/
+      letter_a1_training.npy  (20 frames × features)
+      letter_a2_training.npy
+      ...
+  test/
+    A/
+      letter_a1_testing.npy
+      ...
+```
+
+---
+
+### Tips for Video Capture
+
+1. **Lighting**: Keep consistent lighting across all letters in a session
+2. **Background**: Use a plain, contrasting background
+3. **Framing**: Ensure head, shoulders, and both hands are always visible
+4. **Duration**: Record 5-10 seconds per letter (provides good frame distribution)
+5. **Movement**: Slightly vary hand position, rotation, and tilt during recording
+6. **Quality**: Use at least 720p resolution for better feature extraction
