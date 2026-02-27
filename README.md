@@ -4,7 +4,8 @@
 [https://github.com/users/DashP06/projects/2](https://github.com/users/DashP06/projects/2)
 
 **Hugging Face:**  
-[https://huggingface.co/csc480](https://huggingface.co/csc480)  
+[https://huggingface.co/csc480](https://huggingface.co/csc480)   
+Two hugging face datasets: `asl_letters` and `asl_words`
 [Click this to accept invite](https://huggingface.co/organizations/csc480/share/xfyFJVXEStvkuwspMWyqKsWJhuJrinWHEM)
 
 **Kaggle Dataset:**  
@@ -184,12 +185,86 @@ If you already have video recordings of ASL signs, you can extract frames to bui
 
 **2-Step Process:**
 
-1. `video_to_photos.py` - Extract 20 frames per video → `data/raw/asl_letters/`
+1. `video_to_photos.py` - Extract 20 frames per video and split 80/20 into `data/raw/asl_letters/train|test/` or `data/raw/asl_words/train|test/` (use `--no_split` for legacy layout)
 2. `run_asl_letters.py` or `run_asl_words.py` - Build trajectories with proper naming
 
 **Supports both letter and word datasets:**
+
 - Letters: Naming convention `letter_a1_training.npy`, `letter_b2_testing.npy`
 - Words: Naming convention `word_brother1_training.npy`, `word_call2_testing.npy`
+
+**Per-video frame structure (important for sequence order):**
+
+- Letters: `data/raw/asl_letters/train/A/person1_A/person1_A_0000.jpg`
+- Words: `data/raw/asl_words/train/word_brother/brother_07932/word_brother_0000.jpg`
+
+---
+
+## Quick Start Walkthrough (No Data Yet)
+
+This is the full workflow from scratch.
+
+### 1) Download word videos (WLASL15)
+
+```bash
+python fetch_data.py
+```
+
+This downloads to:
+
+```
+data/raw/raiyanm/ml-project-wlasl15/ml-project-asl-15-dataset/data/
+```
+
+### 2) Extract frames from word videos
+
+Example: extract one word (fast)
+
+```bash
+python video_to_photos.py \
+  --input data/raw/raiyanm/ml-project-wlasl15/ml-project-asl-15-dataset/data/brother \
+  --output data/raw/asl_words \
+  --type word \
+  --frames 20
+```
+
+Extract all words (takes longer)
+
+```bash
+for word in brother call drink go help man mother no short tall what who why woman yes; do
+  python video_to_photos.py \
+    --input data/raw/raiyanm/ml-project-wlasl15/ml-project-asl-15-dataset/data/$word \
+    --output data/raw/asl_words \
+    --type word \
+    --frames 20
+done
+```
+
+### 3) Extract frames from letter videos (if you recorded your own)
+
+```bash
+python video_to_photos.py \
+  --input path/to/letter_videos \
+  --output data/raw/asl_letters \
+  --type letter \
+  --frames 20
+```
+
+### 4) Build MediaPipe features (slow but required)
+
+```bash
+# For words
+python run_asl_words.py
+
+# For letters
+python run_asl_letters.py
+```
+
+### 5) Check summary
+
+```bash
+python main.py --summary
+```
 
 ---
 
@@ -227,7 +302,7 @@ input_videos/
 
 ### Run the Video-to-Photos Pipeline
 
-**Step 1: Extract frames (20 frames per video)**
+**Step 1: Extract frames (20 frames per video, split 80/20)**
 
 ```bash
 python video_to_photos.py --input input_videos --output data/raw/asl_letters
@@ -245,16 +320,24 @@ python video_to_photos.py --input input_videos --output data/raw/asl_letters \
 
 # Preview without extracting
 python video_to_photos.py --input input_videos --output data/raw/asl_letters --dry_run
+
+# Adjust the split ratio and seed
+python video_to_photos.py --input input_videos --output data/raw/asl_letters --train_ratio 0.8 --seed 42
+
+# Disable split (legacy layout)
+python video_to_photos.py --input input_videos --output data/raw/asl_letters --no_split
 ```
 
 **Step 2: Build trajectory dataset**
 
 For **letter-level signs:**
+
 ```bash
 python run_asl_letters.py
 ```
 
 For **word-level signs:**
+
 ```bash
 python run_asl_words.py
 ```
@@ -269,12 +352,17 @@ This groups frames into 20-frame trajectories with automatic naming and 80-20 tr
 
 ```
 data/raw/asl_letters/
-  person1_20260225_143022/
+  train/
     A/
-      person1_A_0000.jpg  through  person1_A_0019.jpg  (20 frames)
+      person1_A/
+        person1_A_0000.jpg  through  person1_A_0019.jpg  (20 frames)
     B/
-      person1_B_0000.jpg  through  person1_B_0019.jpg  (20 frames)
-    ...
+      person1_B/
+        person1_B_0000.jpg  through  person1_B_0019.jpg  (20 frames)
+  test/
+    A/
+      person2_A/
+        person2_A_0000.jpg  through  person2_A_0019.jpg  (20 frames)
 ```
 
 **After Step 2 (trajectory building):**
