@@ -4,7 +4,8 @@
 [https://github.com/users/DashP06/projects/2](https://github.com/users/DashP06/projects/2)
 
 **Hugging Face:**  
-[https://huggingface.co/csc480](https://huggingface.co/csc480)  
+[https://huggingface.co/csc480](https://huggingface.co/csc480)   
+Two hugging face datasets: `asl_letters` and `asl_words`
 [Click this to accept invite](https://huggingface.co/organizations/csc480/share/xfyFJVXEStvkuwspMWyqKsWJhuJrinWHEM)
 
 **Kaggle Dataset:**  
