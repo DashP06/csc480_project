@@ -196,51 +196,102 @@ def build_features(
         shutil.rmtree(output_dir_p)
     output_dir_p.mkdir(parents=True, exist_ok=True)
 
-    # Discover images grouped by label
-    print(f"Scanning {raw_dir_p} …")
-    label_images: dict[str, list] = defaultdict(list)
+    # Check if raw data is pre-split (has train/test subdirectories)
+    train_dir = raw_dir_p / "train"
+    test_dir = raw_dir_p / "test"
+    is_presplit = train_dir.is_dir() and test_dir.is_dir()
 
-    for session_dir in sorted(raw_dir_p.iterdir()):
-        if not session_dir.is_dir():
-            continue
-        for subfolder in sorted(session_dir.iterdir()):
-            if not subfolder.is_dir():
+    if is_presplit:
+        print(f"Detected pre-split data in {raw_dir_p}")
+        print(f"Processing train/ and test/ separately…")
+        
+        # Process train and test separately
+        train_label_images = defaultdict(list)
+        test_label_images = defaultdict(list)
+        
+        for split_name, split_dir, split_dict in [("train", train_dir, train_label_images), 
+                                                    ("test", test_dir, test_label_images)]:
+            print(f"\nScanning {split_name}/ …")
+            for label_dir in sorted(split_dir.iterdir()):
+                if not label_dir.is_dir():
+                    continue
+                for subfolder in sorted(label_dir.iterdir()):
+                    if not subfolder.is_dir():
+                        continue
+                    label = label_getter(split_name, subfolder)
+                    images = image_getter(subfolder)
+                    if images:
+                        split_dict[label].extend(images)
+        
+        # Build groups for pre-split data
+        train_jobs = []
+        test_jobs = []
+        
+        all_labels = sorted(set(train_label_images.keys()) | set(test_label_images.keys()))
+        print(f"\nFound {len(all_labels)} labels: {', '.join(all_labels)}")
+        
+        for label in all_labels:
+            if label in train_label_images:
+                groups = _make_groups(train_label_images[label], group_size)
+                print(f"  {label} (train): {len(train_label_images[label])} images → {len(groups)} groups")
+                for gi, group in enumerate(groups):
+                    train_jobs.append((label, gi, group))
+            
+            if label in test_label_images:
+                groups = _make_groups(test_label_images[label], group_size)
+                print(f"  {label} (test): {len(test_label_images[label])} images → {len(groups)} groups")
+                for gi, group in enumerate(groups):
+                    test_jobs.append((label, gi, group))
+        
+        print(f"\nPre-split preserved: {len(train_jobs)} train groups, {len(test_jobs)} test groups")
+        labels = all_labels
+        
+    else:
+        # Legacy behavior: scan and split during feature extraction
+        print(f"Scanning {raw_dir_p} …")
+        label_images: dict[str, list] = defaultdict(list)
+
+        for session_dir in sorted(raw_dir_p.iterdir()):
+            if not session_dir.is_dir():
                 continue
-            label  = label_getter(session_dir.name, subfolder)
-            images = image_getter(subfolder)
-            if images:
-                label_images[label].extend(images)
+            for subfolder in sorted(session_dir.iterdir()):
+                if not subfolder.is_dir():
+                    continue
+                label  = label_getter(session_dir.name, subfolder)
+                images = image_getter(subfolder)
+                if images:
+                    label_images[label].extend(images)
 
-    if not label_images:
-        raise ValueError("No images discovered. Check raw_dir and your label/image getters.")
+        if not label_images:
+            raise ValueError("No images discovered. Check raw_dir and your label/image getters.")
 
-    labels = sorted(label_images.keys())
-    print(f"Found {len(labels)} labels: {', '.join(labels)}")
+        labels = sorted(label_images.keys())
+        print(f"Found {len(labels)} labels: {', '.join(labels)}")
 
-    # Build groups
-    all_jobs = []
-    for label in labels:
-        groups = _make_groups(label_images[label], group_size)
-        print(f"  {label}: {len(label_images[label])} images → {len(groups)} groups")
-        for gi, group in enumerate(groups):
-            all_jobs.append((label, gi, group))
+        # Build groups
+        all_jobs = []
+        for label in labels:
+            groups = _make_groups(label_images[label], group_size)
+            print(f"  {label}: {len(label_images[label])} images → {len(groups)} groups")
+            for gi, group in enumerate(groups):
+                all_jobs.append((label, gi, group))
 
-    # Deterministic per-label shuffle then split
-    rng = random.Random(seed)
-    by_label = defaultdict(list)
-    for job in all_jobs:
-        by_label[job[0]].append(job)
+        # Deterministic per-label shuffle then split
+        rng = random.Random(seed)
+        by_label = defaultdict(list)
+        for job in all_jobs:
+            by_label[job[0]].append(job)
 
-    train_jobs, test_jobs = [], []
-    for label in labels:
-        jobs = by_label[label]
-        rng.shuffle(jobs)
-        n_train = math.ceil(len(jobs) * train_ratio)
-        train_jobs.extend(jobs[:n_train])
-        test_jobs.extend(jobs[n_train:])
+        train_jobs, test_jobs = [], []
+        for label in labels:
+            jobs = by_label[label]
+            rng.shuffle(jobs)
+            n_train = math.ceil(len(jobs) * train_ratio)
+            train_jobs.extend(jobs[:n_train])
+            test_jobs.extend(jobs[n_train:])
 
-    print(f"\nSplit: {len(train_jobs)} train groups, {len(test_jobs)} test groups "
-          f"(ratio={train_ratio})")
+        print(f"\nSplit: {len(train_jobs)} train groups, {len(test_jobs)} test groups "
+              f"(ratio={train_ratio})")
 
     def assign_filenames(jobs, split_tag):
         counter = {}

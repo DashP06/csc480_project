@@ -17,11 +17,21 @@ from pathlib import Path
 from build_asl_features import build_features, IMAGE_EXTENSIONS
 
 def label_getter(session_name, subfolder):
-    """Get label from subfolder name (word_brother, word_call, etc.)"""
+    """Get label from parent folder name (word_brother, word_call, etc.)
+    
+    For pre-split data: subfolder = .../train/word_brother/brother_07932
+    For legacy data: subfolder = .../session_name/word_brother
+    """
+    # Check if parent is a label folder (starts with 'word_')
+    parent_name = subfolder.parent.name.lower()
+    if parent_name.startswith('word_'):
+        # Pre-split structure: use parent folder name
+        return parent_name[5:]  # Remove 'word_' prefix
+    
+    # Legacy structure: use subfolder name
     name = subfolder.name.lower()
-    # Remove 'word_' prefix if present
     if name.startswith('word_'):
-        return name[5:]  # Remove 'word_' prefix
+        return name[5:]
     return name
 
 def image_getter(subfolder):
@@ -32,7 +42,7 @@ def image_getter(subfolder):
 if __name__ == "__main__":
     build_features(
         # Source folder (video-extracted frames) and destination folder
-        raw_dir      = "data/raw/asl_letters",
+        raw_dir      = "data/raw/asl_words",
         output_dir   = "data/features/asl_words",
         label_getter = label_getter,
         image_getter = image_getter,
