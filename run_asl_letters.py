@@ -34,6 +34,7 @@ def image_getter(subfolder):
     # Fallback for flat structure
     return sorted(p for p in subfolder.iterdir() if p.suffix.lower() in IMAGE_EXTENSIONS)
 
+
 if __name__ == "__main__":
     build_features(
         # Source folder and destination folder

@@ -272,6 +272,9 @@ def extract_frames_from_video(video_path, output_dir, person_name, label, video_
     label_dir = Path(output_dir) / label
     label_dir.mkdir(parents=True, exist_ok=True)
     
+    video_dir = label_dir / video_id
+    video_dir.mkdir(parents=True, exist_ok=True)
+
     # Find existing images to continue numbering
     if video_type == "word" and person_name == label:
         existing = list(label_dir.glob(f"{label}_*.jpg"))

@@ -148,7 +148,7 @@ def build_features(
     group_size:   int   = DEFAULT_GROUP_SIZE,
     image_size:   int   = None,
     pose_subset:  str   = DEFAULT_POSE_SUBSET,
-    workers:      int   = None,
+    workers:      int   = 1,
     seed:         int   = 42,
     naming_style: str   = "default",
 ):

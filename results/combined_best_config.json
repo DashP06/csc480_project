@@ -1,0 +1,19 @@
+{
+    "features_dir": "data/features/asl_combined",
+    "label_mode": "combined",
+    "epochs": 12,
+    "batch_size": 32,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "rnn_type": "gru",
+    "hidden_dim": 256,
+    "num_layers": 2,
+    "dropout": 0.2,
+    "bidirectional": true,
+    "seed": 42,
+    "num_workers": 0,
+    "device": "cpu",
+    "resume": false,
+    "run_tag": "grid_combined_gru_h256_l2_d0.2_lr0.001_bs32_bi1",
+    "write_cm": false
+}
