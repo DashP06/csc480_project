@@ -8,9 +8,9 @@ from pathlib import Path
 from build_asl_features import build_features, IMAGE_EXTENSIONS
 
 def label_getter(session_name, subfolder):
-    """Get label from parent folder name (letter_a, letter_b, etc.)
+    """Get letter label for both pre-split and legacy layouts.
     
-    For legacy data: session_name like 'letter_a', subfolder like 'a_01'
+    For legacy data: session_name like 'ashley_20260224_150141', subfolder like 'A'
     For pre-split data: session_name like 'train', subfolder parent like 'A'
     """
     # Check if this is pre-split data (session_name is 'train' or 'test')
@@ -19,8 +19,8 @@ def label_getter(session_name, subfolder):
         parent_name = subfolder.parent.name
         return parent_name.upper()
     
-    # Legacy structure: extract letter from session_name
-    name = session_name.lower()
+    # Legacy structure: subfolder itself is the letter folder.
+    name = subfolder.name.lower()
     if name.startswith('letter_'):
         return name[7:].upper()  # Remove 'letter_' prefix and uppercase
     return name.upper()
