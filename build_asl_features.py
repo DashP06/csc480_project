@@ -148,7 +148,7 @@ def build_features(
     group_size:   int   = DEFAULT_GROUP_SIZE,
     image_size:   int   = None,
     pose_subset:  str   = DEFAULT_POSE_SUBSET,
-    workers:      int   = None,
+    workers:      int   = 1,
     seed:         int   = 42,
     naming_style: str   = "default",
 ):
@@ -286,7 +286,16 @@ def build_features(
         for label in labels:
             jobs = by_label[label]
             rng.shuffle(jobs)
-            n_train = math.ceil(len(jobs) * train_ratio)
+
+            n_total = len(jobs)
+            n_train = int(math.floor(n_total * train_ratio))
+
+            # Keep at least one sample in both splits when a class has 2+ groups.
+            if n_total >= 2:
+                n_train = min(max(n_train, 1), n_total - 1)
+            else:
+                n_train = n_total
+
             train_jobs.extend(jobs[:n_train])
             test_jobs.extend(jobs[n_train:])
 

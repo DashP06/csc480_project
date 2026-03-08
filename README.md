@@ -390,3 +390,62 @@ data/features/asl_videos/
 4. **Duration**: Record 5-10 seconds per letter (provides good frame distribution)
 5. **Movement**: Slightly vary hand position, rotation, and tilt during recording
 6. **Quality**: Use at least 720p resolution for better feature extraction
+
+---
+
+## RNN Training + Grid Search
+
+After you have both:
+
+- `data/features/asl_letters/train|test/...`
+- `data/features/asl_words/train|test/...`
+
+you can run the modeling pipeline.
+
+### 1) Combine features
+
+```bash
+python main.py --combine-features
+```
+
+This creates:
+
+```
+data/features/asl_combined/train/...
+data/features/asl_combined/test/...
+```
+
+### 2) Grid search (good practice: tune on validation, not test)
+
+```bash
+python main.py --grid-search
+```
+
+`grid_search.py` now selects hyperparameters using a validation split from the training set (`selection_split=val`), and only records test accuracy as a reference metric.
+
+Outputs:
+
+- `results/combined_grid_results.csv`
+- `results/combined_best_config.json`
+
+### 3) Train final RNN
+
+Use best grid config:
+
+```bash
+python main.py --train-rnn --use-grid --fresh
+```
+
+Legacy behavior (not recommended for tuning/selection):
+
+```bash
+python main.py --train-rnn --use-grid --selection-split test --fresh
+```
+
+### Optional one-liner
+
+Run combine + grid + training in sequence:
+
+```bash
+python main.py --combine-features --grid-search --train-rnn --use-grid --fresh
+```
