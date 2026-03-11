@@ -37,7 +37,7 @@ def label_getter(session_name, subfolder):
 def image_getter(subfolder):
     """Get all images from all video subfolders, sorted chronologically"""
     # Recursively find all jpg files in all video subfolders
-    return sorted(subfolder.rglob('*.jpg'))
+    return sorted(p for p in subfolder.iterdir() if p.suffix.lower() in IMAGE_EXTENSIONS)
 
 if __name__ == "__main__":
     build_features(
@@ -51,4 +51,5 @@ if __name__ == "__main__":
         group_size   = 20,
         # Use word naming convention: word_brother1_training.npy
         naming_style = "word",
+        workers=1,
     )

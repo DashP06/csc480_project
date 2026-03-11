@@ -1,1 +1,0 @@
-label_mode,rnn_type,hidden_dim,num_layers,dropout,lr,batch_size,bidirectional,epochs,best_test_acc,run_tag,seconds
